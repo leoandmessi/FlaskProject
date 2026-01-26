@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+{% include "base.html" %}
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>文件管理</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+        }
+
+        /* 容器样式 */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* 标题样式 */
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+            font-weight: normal;
+        }
+
+        /* 提示消息样式 */
+        .flash-messages {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 4px;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        /* 面包屑导航样式 */
+        .breadcrumbs {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .breadcrumbs a {
+            color: #007bff;
+            text-decoration: none;
+            margin: 0 0.5rem;
+        }
+        .breadcrumbs a:hover {
+            text-decoration: underline;
+        }
+        .breadcrumbs span {
+            color: #666;
+            margin: 0 0.5rem;
+        }
+        .parent-btn {
+            background: #e3e9ed;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-left: 1rem;
+        }
+        .parent-btn:hover {
+            background: #c7cfd5;
+        }
+
+        /* 操作区样式 */
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .search-form, .upload-form, .create-folder-form {
+            flex: 1;
+            min-width: 280px;
+            background: #f5f5f5;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .actions h3 {
+            margin-bottom: 1rem;
+            color: #444;
+            font-weight: normal;
+        }
+        .form-group {
+            margin: 1rem 0;
+        }
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+
+        /* 文件/文件夹列表样式 */
+        .item-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            border: 1px solid #eee;
+        }
+        .item-table th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 2px solid #ddd;
+            white-space: nowrap;
+            color: #444;
+        }
+        .item-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        /* 列宽分配，适配更新时间列 */
+        .item-table td:nth-child(1) { width: 40%; }
+        .item-table td:nth-child(2) { width: 15%; }
+        .item-table td:nth-child(3) { width: 20%; }
+        .item-table td:nth-child(4) { width: 25%; }
+
+        /* 文件夹/文件样式区分 */
+        .folder-item { color: black; }
+        .folder-item a { color: black; text-decoration: none; }
+        .folder-item a:hover { text-decoration: underline; }
+        .file-item a { color: #007bff; text-decoration: none; }
+        .file-item a:hover { text-decoration: underline; }
+
+        /* 操作按钮样式 */
+        .action-btn {
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            text-decoration: none;
+            color: white;
+            margin-right: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .download-btn { background: white; }
+        .download-btn:hover { background: whitesmoke; }
+        .delete-btn { background: white; }
+        .delete-btn:hover { background: whitesmoke; }
+
+        /* 空列表提示 */
+        .no-items {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        /* 提示文字 */
+        .hint {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 系统提示消息 -->
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for message in messages %}
+                {{ message }}<br>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- 操作区：搜索 + 上传 + 创建文件夹 -->
+        <div class="actions">
+            <!-- 搜索功能 -->
+            <div class="search-form">
+                <h3>搜索文件/文件夹</h3>
+                <form method="get">
+                    <div class="form-group">
+                        <input
+                            type="text"
+                            name="keyword"
+                            placeholder="输入关键词（支持中文，不区分大小写）"
+                            value="{{ keyword }}"
+                        >
+                        <input type="hidden" name="relative_path" value="{{ current_path }}">
+                    </div>
+                    <button type="submit">搜索</button>
+                    {% if keyword %}
+                        <button type="button" onclick="window.location.href='{{ url_for('file_manager.index', relative_path=current_path) }}'">清空搜索</button>
+                    {% endif %}
+                </form>
+            </div>
+
+            <!-- 上传文件/文件夹 -->
+            <div class="upload-form">
+                <h3>上传文件（最大100MB）</h3>
+                <form method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <input
+                            type="file"
+                            name="file"
+                            id="file-upload"
+                            multiple
+                            accept=".txt,.pdf,.png,.jpg,.jpeg,.gif,.docx,.xlsx,.zip,.rar,.md,.csv"
+                        >
+                    </div>
+                    <button type="submit">上传</button>
+                </form>
+            </div>
+
+            <!-- 创建文件夹 -->
+            <div class="create-folder-form">
+                <h3>创建文件夹</h3>
+                <form method="post">
+                    <div class="form-group">
+                        <input
+                            type="text"
+                            name="folder_name"
+                            placeholder="输入文件夹名称（支持中文）"
+                            required
+                        >
+                    </div>
+                    <button type="submit">创建</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 路径导航（面包屑） -->
+        <div class="breadcrumbs">
+            <a href="{{ url_for('file_manager.index') }}">根目录</a>
+            {% for crumb in breadcrumbs %}
+                <span>/</span>
+                <a href="{{ url_for('file_manager.index', relative_path=crumb.path) }}">{{ crumb.name }}</a>
+            {% endfor %}
+            {% if has_parent %}
+                <a href="{{ url_for('file_manager.parent_dir', current_path=current_path) }}" class="parent-btn">返回上级</a>
+            {% endif %}
+        </div>
+
+        <!-- 文件/文件夹列表（含更新时间列） -->
+        {% if items %}
+            <table class="item-table">
+                <tr>
+                    <th>名称</th>
+                    <th>大小</th>
+                    <th>更新时间</th>
+                    <th>操作</th>
+                </tr>
+                {% for item in items %}
+                <tr class="{{ 'folder-item' if item.type == 'folder' else 'file-item' }}">
+                    <td>
+                        {% if item.type == 'folder' %}
+                            📁 <a href="{{ url_for('file_manager.index', relative_path=item.path) }}">{{ item.name }}</a>
+                        {% else %}
+                            📄 {{ item.name }}
+                        {% endif %}
+                    </td>
+                    <td>{{ item.size }}</td>
+                    <td>{{ item.update_time }}</td>
+                    <td>
+                        <a href="{{ url_for('file_manager.download', item_path=item.path) }}" class="action-btn download-btn">
+                            {{ '打包下载' if item.type == 'folder' else '下载' }}
+                        </a>
+                        <a
+                            href="{{ url_for('file_manager.delete', item_path=item.path) }}"
+                            class="action-btn delete-btn"
+                            onclick="return confirm('确定要删除「{{ item.name }}」吗？删除后无法恢复！')"
+                        >
+                            删除
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <div class="no-items">当前目录暂无文件/文件夹，或未找到匹配的搜索结果</div>
+        {% endif %}
+    </div>
+
+    <!-- 文件夹上传：保留层级结构的JS处理 -->
+    <script>
+        document.getElementById('file-upload').addEventListener('change', function(e) {
+            const files = e.target.files;
+            const form = this.closest('form');
+
+            // 清空之前的隐藏字段
+            const oldInputs = form.querySelectorAll('input[type="hidden"][name^="file_"]');
+            oldInputs.forEach(input => input.remove());
+
+            // 为每个文件添加相对路径字段（保留文件夹层级）
+            for (let file of files) {
+                let relativePath = file.webkitRelativePath || '';
+                relativePath = relativePath.substring(0, relativePath.lastIndexOf('/'));
+
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = `file_${file.name}_relative_path`;
+                input.value = relativePath;
+                form.appendChild(input);
+            }
+        });
+    </script>
+</body>
+</html>

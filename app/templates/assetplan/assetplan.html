@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+{% include "base.html" %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资管计划</title>
+    <!-- 引入jQuery和jQuery UI依赖 -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/jqueryui/1.13.2/themes/base/jquery-ui.css">
+
+    <style>
+        /* 全局样式变量（与你之前的风格统一） */
+        :root {
+            --border-color: #e5e7eb;
+            --border-color-hover: #d1d5db;
+            --primary-color: #2563eb;
+            --primary-rgb: 37, 99, 235;
+            --placeholder-color: #9ca3af;
+            --radius: 6px;
+            --bg-color: #ffffff;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        /* 页面整体样式 */
+        body {
+            font-family: "Microsoft Yahei", sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9fafb;
+        }
+
+        /* 表单容器 */
+        .form-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: var(--bg-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        /* 表单组 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        /* 标签样式 */
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        /* 输入框样式（继承你之前的搜索框风格） */
+        .form-input {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            box-sizing: border-box;
+        }
+
+        /* 输入框聚焦/悬浮样式 */
+        .form-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.2);
+        }
+        .form-input:hover {
+            border-color: var(--border-color-hover);
+        }
+
+        /* 占位符样式 */
+        .form-input::placeholder {
+            color: var(--placeholder-color);
+            font-size: 13px;
+            opacity: 1;
+        }
+
+        /* 自定义jQuery UI自动补全下拉列表样式 */
+        .ui-autocomplete {
+            max-height: 200px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 0;
+            margin-top: 4px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background-color: var(--bg-color);
+            box-shadow: var(--shadow);
+            font-size: 14px;
+            z-index: 9999 !important; /* 确保下拉列表在最上层 */
+        }
+
+        /* 下拉列表选项样式 */
+        .ui-autocomplete li {
+            list-style: none;
+            padding: 10px 16px;
+            cursor: pointer;
+        }
+
+        /* 选项hover/选中样式 */
+        .ui-autocomplete li.ui-state-hover {
+            background-color: #f3f4f6;
+            color: var(--primary-color);
+        }
+
+        /* 提交按钮 */
+        .submit-btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: var(--radius);
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        .submit-btn:hover {
+            background-color: #1d4ed8;
+        }
+        /* 选项组样式 */
+        .option-group {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 6px;
+        }
+        /* 单选按钮选项样式 */
+        .radio-option {
+            display: inline-block;
+            margin-right: 30px;
+        }
+        /* 选中状态提示（可选） */
+        .radio-option input[type="radio"]:checked + label {
+            color: #1890ff;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2 style="color: #1f2937; margin-bottom: 20px; font-size: 18px;">粤财信托申赎单生成</h2>
+        <form class="multi-field-form" id="assetForm">
+
+            <div class="form-group">
+                <label for="prodname">产品名称：</label>
+                <input type="text" id="prodname" name="prodname" placeholder="请输入产品名称" required class="form-input autocomplete-input">
+            </div>
+
+            <div class="form-group">
+                <label for="assetplanname">资产计划名称：</label>
+                <input type="text" id="assetplanname" name="assetplanname" placeholder="请输入资产计划名称" required class="form-input autocomplete-input">
+            </div>
+
+            <div class="form-group">
+                <label for="dateno">日期编号：</label>
+                <input type="text" id="dateno" name="dateno" placeholder="请输入文档编号（可不输，默认01）" style="width: 50%;" class="form-input">
+            </div>
+
+            <div class="option-group">
+                <div class="radio-option">
+                    <input type="radio" name="tradeType" id="purchase" value="purchase" checked>
+                    <label for="purchase">申购</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="tradeType" id="redeem" value="redeem">
+                    <label for="redeem">赎回</label>
+                </div>
+            </div>
+
+{#            <div class="form-group">#}
+{#                <label for="amt">金额：</label>#}
+{#                <input type="text" id="amt" name="amt" placeholder="请输入金额" required style="width: 50%;" class="form-input">#}
+{#            </div>#}
+{##}
+{#            <div class="form-group">#}
+{#                <label for="share">份额：</label>#}
+{#                <input type="text" id="share" name="share" placeholder="请输入份额" required style="width: 50%;" class="form-input">#}
+{#            </div>#}
+
+            <div class="field-group" id="purchaseFields">
+                <div class="form-group">
+                    <label for="amt">金额：</label>
+                    <input type="text" id="amt" name="amt" placeholder="请输入金额" style="width: 50%;" class="form-input">
+                </div>
+            </div>
+
+            <div class="field-group" id="redeemFields">
+                <div class="form-group">
+                    <label for="share">份额：</label>
+                    <input type="text" id="share" name="share" placeholder="请输入份额" style="width: 50%;" class="form-input">
+                </div>
+            </div>
+
+
+            <div class="form-group" style="text-align: center;">
+                <button class="submit-btn" type="button" id="generateBtn">生成申赎单</button>
+            </div>
+
+            <div class="form-group" style="text-align: center; color: #b241f3">
+                生成文档需要手动打勾选申购或赎回！！提交前需人工复核！！
+            </div>
+
+            <div id="submit-result" style="margin-top: 20px; color: #00ff3c;"></div>
+        </form>
+
+    </div>
+
+    <script>
+        $(function() {
+            // 1. 定义核心变量：单选按钮组、字段组前缀
+            const $radioBtns = $("input[name='tradeType']");
+            const fieldGroupPrefix = "Fields";
+            const clearAmt = document.getElementById('amt');
+            const clearShare = document.getElementById('share');
+            // 2. 核心切换函数：根据选中的交易类型，显示对应字段组，隐藏其他
+            function switchFieldGroup() {
+                // 2.1 获取当前选中的单选按钮值（subscribe/purchase/redeem）
+                const selectedValue = $radioBtns.filter(":checked").val();
+                // 2.2 构造对应的字段组 ID（如 subscribe → subscribeFields）
+                const targetFieldGroupId = selectedValue + fieldGroupPrefix;
+                // 2.3 隐藏所有字段组，移除 active 类
+                $(".field-group").hide().removeClass("active");
+                // 2.4 显示目标字段组，添加 active 类
+                $(`#${targetFieldGroupId}`).show().addClass("active");
+
+                // 调试：打印当前选中的选项和对应的字段组
+                console.log("当前选中交易类型：", selectedValue);
+                console.log("当前显示字段组：", targetFieldGroupId);
+            }
+            // 3. 绑定事件：单选按钮点击/变更时，触发切换函数
+            $radioBtns.on("change click", function() {
+                switchFieldGroup();
+                clearAmt.value = "";
+                clearShare.value = "";
+            });
+            // 4. 页面初始化时，强制执行一次切换函数（确保默认选中项的字段组正常显示）
+            switchFieldGroup();
+
+
+            // 为所有带autocomplete-input类的输入框初始化自动补全
+            $(".autocomplete-input").each(function () {
+                const $input = $(this);
+                const field = $input.attr("id"); // 获取字段类型
+
+                $input.autocomplete({
+                    source: function (request, response) {
+                        // 调用Flask后端的自动补全API
+                        $.ajax({
+                            url: "/assetplan/api/autocomplete",
+                            type: "GET",
+                            data: {
+                                field: field,       // 字段类型
+                                term: request.term  // 输入的关键词
+                            },
+                            dataType: "json",
+                            success: function (data) {
+                                response(data); // 将后端返回的匹配结果传给下拉列表
+                            },
+                            error: function () {
+                                response([]); // 接口异常时返回空列表
+                            }
+                        });
+                    },
+                    minLength: 1, // 输入至少1个字符才触发补全
+                    delay: 100,   // 延迟150ms触发（减少接口请求次数）
+                    select: function (event, ui) {
+                        // 选中选项时回填值
+                        $input.val(ui.item.value);
+                        return false; // 阻止默认行为
+                    }
+                });
+            });
+        })
+
+
+ $(function() {
+            // 按钮点击事件：触发 AJAX 请求
+            $("#generateBtn").on("click", function() {
+                generateWordByAJAX();
+            });
+        });
+        /**
+         * 核心函数：AJAX 调用接口生成 Word 并下载
+         */
+        function generateWordByAJAX() {
+            // 1. 获取按钮和加载提示框
+            const $btn = $("#generateBtn");
+            const $loading = $("#loadingTip");
+            const $form = $("#assetForm");
+
+            // 2. 表单校验：确保必填项非空
+            if (!$form[0].checkValidity()) {
+                alert("请填写完整所有必填项！");
+                // 触发浏览器原生表单校验提示
+                $form[0].reportValidity();
+                return;
+            }
+
+            // 3. 构造 FormData（关键：基于表单 DOM 构造，自动携带所有带 name 属性的字段）
+            // 避免手动 append 遗漏字段，解决参数不匹配问题
+            const formData = new FormData($form[0]);
+            const prodname = formData.get("prodname");
+            const timestamp = new Date().toISOString().replace(/[-:\.T]/g, '').slice(0, 14);
+
+            // 调试：打印 FormData 字段（生产环境可删除）
+            console.log("=== 前端构造的 FormData 字段 ===");
+            for (let [key, value] of formData.entries()) {
+                console.log("字段名：", key, "，字段值：", value);
+            }
+
+            // 4. 禁用按钮 + 显示加载提示（避免重复提交）
+            $btn.prop("disabled", true).text("生成中...");
+            $loading.show();
+
+            // 5. jQuery AJAX 核心配置（关键：3 个核心配置 + blob 响应类型）
+            $.ajax({
+                // 接口地址：确保与后端路由完全一致（相对路径 / 绝对路径均可）
+                // 相对路径：后端与前端同域名/端口；绝对路径：http://xxx.xxx.xxx/assetplan/api/geneword
+                url: "/assetplan/api/geneword",
+                type: "POST", // 必须为 POST，与后端路由一致
+                data: formData, // 传入构造好的 FormData
+                processData: false, // 禁止 jQuery 处理 FormData，保留原生格式
+                contentType: false, // 禁止 jQuery 设置 Content-Type，让浏览器自动生成带 boundary 的请求头
+                xhrFields: {
+                    responseType: "blob" // 关键：指定响应类型为 blob，接收 Word 二进制流
+                },
+                // 6. 成功回调：处理 Word 二进制流，触发下载
+                success: function(blob, status, xhr) {
+                    // 6.1 提取后端返回的文件名（从响应头 Content-Disposition 中解析）
+                    let downloadFileName = `${prodname}_${timestamp}.docx`;;
+
+                    // 6.2 构造 Blob 对象（关键：指定 Word 对应的 MIME 类型，避免文件损坏）
+                    const wordMimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                    const validBlob = new Blob([blob], { type: wordMimeType });
+
+                    // 6.3 创建临时 <a> 标签，触发浏览器下载（AJAX 无法直接下载，需此间接方式）
+                    const downloadUrl = URL.createObjectURL(validBlob);
+                    const $aTag = $("<a>").attr({
+                        href: downloadUrl,
+                        download: downloadFileName // 设置下载文件名
+                    }).hide(); // 隐藏标签，不影响页面布局
+
+                    // 6.4 触发下载（必须将标签加入 DOM 后才能点击）
+                    $("body").append($aTag);
+                    $aTag[0].click();
+
+                    // 6.5 释放资源（避免内存泄漏）
+                    URL.revokeObjectURL(downloadUrl);
+                    $aTag.remove();
+
+                    // 6.6 用户提示
+                    $("#submit-result").css("color", "green").text("Word 文档生成成功！\n已触发浏览器下载。\n文件名:"+downloadFileName);
+
+                },
+                // 7. 错误回调：细化错误提示，方便排查
+                error: function(xhr, status, error) {
+                    let errorMsg = "";
+                    switch (xhr.status) {
+                        case 404:
+                            errorMsg = "请求失败：接口不存在（404）\n请检查 AJAX 的 url 是否与后端路由一致。";
+                            break;
+                        case 405:
+                            errorMsg = "请求失败：方法不允许（405）\n请确认后端接口支持 POST 方法。";
+                            break;
+                        case 500:
+                            errorMsg = "请求失败：服务器内部错误（500）\n请联系后端开发人员排查模板加载/参数处理问题。";
+                            break;
+                        case 0:
+                            errorMsg = "请求失败：连接被中断\n可能是后端服务未启动，或存在跨域限制。";
+                            break;
+                        default:
+                            errorMsg = `请求失败：${status} - ${error}\n状态码：${xhr.status}`;
+                    }
+                    $("#submit-result").css("color", "red").text(errorMsg);
+                    alert(errorMsg);
+                    console.error("=== AJAX 请求详细错误信息 ===", xhr, status, error);
+                },
+                // 8. 完成回调：无论成功/失败，都恢复按钮和加载提示
+                complete: function() {
+                    $btn.prop("disabled", false).text("生成申赎单");
+                    $loading.hide();
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>

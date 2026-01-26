@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}资管交易{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='homei.ico') }}?v=20260126" type="image/x-icon">
+</head>
+<body>
+    <!-- 导航栏（所有页面共享） -->
+    <div class="nav">
+        <a href="/" {% if request.endpoint == 'home.index' %}class="active"{% endif %}>首页</a>
+        <a href="/assetplan" {% if request.endpoint == 'assetplan.index' %}class="active"{% endif %}>专户申赎单</a>
+        <a href="/filebox" {% if request.endpoint == 'file_manager.index' %}class="active"{% endif %}>文件管理</a>
+        <a href="/about" {% if request.endpoint == 'home.about' %}class="active"{% endif %}>关于</a>
+    </div>
+
+</body>
+</html>
