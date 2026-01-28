@@ -13,4 +13,4 @@ UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')  # 文件存储根路径
 MAX_CONTENT_LENGTH = 100 * 1024 * 1024  # 最大上传大小：100MB
 
 # 允许的文件扩展名（可按需扩展）
-ALLOWED_EXTENSIONS = {'txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'docx', 'xlsx', 'zip', 'rar', 'md', 'csv'}
+ALLOWED_EXTENSIONS = {'txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'doc', 'docx', 'xlsx', 'zip', 'rar', '7z', 'md', 'csv'}
