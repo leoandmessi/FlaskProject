@@ -6,13 +6,6 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>文件管理</title>
     <style>
-        /* 全局样式重置 */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
-        }
 
         /* 容器样式 */
         .container {
@@ -61,10 +54,13 @@
             color: #666;
             margin: 0 0.5rem;
         }
+
         .parent-btn {
-            background: #e3e9ed;
-            color: white;
-            border: none;
+            /* 修复原问题：背景+文字颜色区分，按钮可见 */
+            background: white;
+            color: #2563eb; /* 文字用主色调蓝色，和白色背景对比明显 */
+            border: 1px solid #e5e7eb; /* 加边框，按钮轮廓更清晰 */
+            /* 原有样式保留 */
             padding: 0.3rem 0.8rem;
             border-radius: 4px;
             cursor: pointer;
@@ -73,7 +69,7 @@
             margin-left: 1rem;
         }
         .parent-btn:hover {
-            background: #c7cfd5;
+            background: #e3e9ed;
         }
 
         /* 操作区样式 */
@@ -262,7 +258,7 @@
                 <a href="{{ url_for('file_manager.index', relative_path=crumb.path) }}">{{ crumb.name }}</a>
             {% endfor %}
             {% if has_parent %}
-                <a href="{{ url_for('file_manager.parent_dir', current_path=current_path) }}" class="parent-btn">返回上级</a>
+                <a href="{{ url_for('file_manager.parent_dir', current_path=current_path) }}" class="parent-btn" style="margin-left: 2rem;">返回上级</a>
             {% endif %}
         </div>
 
@@ -279,7 +275,7 @@
                 <tr class="{{ 'folder-item' if item.type == 'folder' else 'file-item' }}">
                     <td>
                         {% if item.type == 'folder' %}
-                            📁 <a href="{{ url_for('file_manager.index', relative_path=item.path) }}">{{ item.name }}</a>
+                            📁 <a href="{{ url_for('file_manager.index', relative_path=item.path) }}" >{{ item.name }}</a>
                         {% else %}
                             📄 {{ item.name }}
                         {% endif %}

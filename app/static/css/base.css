@@ -1,8 +1,14 @@
-/* static/css/base.css - 导航栏完整样式（基础+优化） */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Microsoft YaHei,  sans-serif;
+}
+
 /* 导航栏容器 */
 .nav {
     background: deepskyblue;
-    padding: 10px 20px; /* 优化：左右内边距加大，更美观 */
+    padding: 15px 20px 15px 20px; /* 优化：左右内边距加大，更美观 */
     margin-bottom: 20px;
     border-radius: 4px; /* 新增：圆角，提升视觉效果 */
 }
@@ -29,19 +35,3 @@
     font-weight: bold; /* 加粗，更醒目 */
     border-radius: 3px;
 }
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; padding: 20px; }
-        .nav { background: deepskyblue; padding: 10px; margin-bottom: 20px; }
-        .nav a { color: white; text-decoration: none; margin: 0 10px; }
-        .content { max-width: 1000px; margin: 0 auto; }
-        .btn {
-            display: inline-block;
-            padding: 10px 20px;
-            background: dodgerblue;
-            color: white;
-            text-decoration: none;
-            border-radius: 4px;
-            margin: 5px 0;
-        }
-        .btn:hover { opacity: 0.9; }
