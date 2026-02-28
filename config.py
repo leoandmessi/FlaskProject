@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 # 数据库配置
-SQLALCHEMY_DATABASE_URI = 'mysql+pymysql://dgyhzg:dgyhzg@139.9.200.9:3306/trade'
+SQLALCHEMY_DATABASE_URI = 'mysql+pymysql://dgyhzgdev:1hang+8lu+3QT@gz-cdb-ap5su0cv.sql.tencentcdb.com:28589/dgyhzg-dev'
 SQLALCHEMY_TRACK_MODIFICATIONS = False  # 关闭不必要的警告
 SECRET_KEY = '2026_dgzg_258qazhxi564fv'  # Flask必需的密钥
 
