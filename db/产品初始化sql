@@ -195,3 +195,5 @@ INSERT INTO `prod_info`(`prodname`, `manager`) VALUES ('东莞银行玉兰理财
 INSERT INTO `prod_info`(`prodname`, `manager`) VALUES ('东莞银行玉兰理财莞鑫安润固收增强365天持有期1号净值型理财产品','张帅衔');
 INSERT INTO `prod_info`(`prodname`, `manager`) VALUES ('东莞银行玉兰理财莞利宝天天利1号净值型理财产品','符嘉琪');
 INSERT INTO `prod_info`(`prodname`, `manager`) VALUES ('东莞银行玉兰理财莞裕荣欣港股商360天持有期1号净值型理财产品','王灿华');
+INSERT INTO `prod_info`(`prodname`, `manager`) VALUES ('东莞银行玉兰理财莞利宝臻盈7天定开8号净值型理财产品','王运泉');
+INSERT INTO `prod_info`(`prodname`, `manager`) VALUES ('东莞银行玉兰理财莞利宝臻盈7天定开9号净值型理财产品','王运泉');
